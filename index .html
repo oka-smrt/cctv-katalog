@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog CCTV EZVIZ & IMOU - Secured</title>
+    <style>
+        :root {
+            --ezviz-color: #ff6600;
+            --imou-color: #f37021;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+            --success: #25d366;
+            --danger: #e74c3c;
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: var(--light); color: var(--dark); padding-bottom: 100px; }
+        
+        header { 
+            background: #fff; padding: 40px 20px; text-align: center; 
+            border-bottom: 4px solid var(--ezviz-color); box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+        }
+
+        /* Search Bar Styles */
+        .search-container {
+            max-width: 600px; margin: -25px auto 30px; padding: 0 15px; position: relative; z-index: 10;
+        }
+        #searchInput {
+            width: 100%; padding: 15px 25px; border-radius: 30px; border: 1px solid #ddd;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-size: 16px; outline: none;
+            transition: 0.3s;
+        }
+        #searchInput:focus { box-shadow: 0 4px 20px rgba(243, 112, 33, 0.3); border: 1px solid var(--imou-color); }
+
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
+        .section-title { 
+            border-left: 5px solid var(--ezviz-color); padding-left: 15px; 
+            margin: 40px 0 20px; font-size: 22px; text-transform: uppercase; 
+        }
+
+        .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        
+        /* Card Style */
+        .card { 
+            background: #fff; border-radius: 12px; overflow: hidden; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s; 
+            display: flex; flex-direction: column; 
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 200px; object-fit: contain; padding: 15px; border-bottom: 1px solid #eee; }
+        .card-content { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        
+        .brand-badge { font-size: 10px; font-weight: bold; text-transform: uppercase; color: #fff; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 10px; }
+        .ezviz-bg { background: var(--ezviz-color); }
+        .imou-bg { background: var(--imou-color); }
+        
+        .product-name { font-size: 18px; font-weight: bold; margin-bottom: 10px; min-height: 44px; }
+        .specs { font-size: 13px; color: #666; margin-bottom: 15px; flex-grow: 1; line-height: 1.5; }
+        
+        .price-tag { font-size: 20px; font-weight: 800; color: var(--danger); margin-bottom: 15px; display: block; }
+        .price-input { width: 90%; padding: 8px; font-size: 18px; border: 2px dashed var(--ezviz-color); border-radius: 5px; display: none; margin-bottom: 15px; background: #fffbe6; }
+        
+        .btn-buy { display: block; text-align: center; background: var(--success); color: white; text-decoration: none; padding: 12px; border-radius: 8px; font-weight: bold; }
+
+        /* Login Modal Styles */
+        #loginModal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: white; margin: 10% auto; padding: 30px; border-radius: 15px;
+            width: 90%; max-width: 400px; box-shadow: 0 5px 30px rgba(0,0,0,0.3); text-align: center;
+        }
+        .modal-content h2 { margin-top: 0; color: var(--dark); }
+        .modal-content input {
+            width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box;
+        }
+        .btn-login-submit {
+            width: 100%; padding: 12px; background: var(--dark); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px;
+        }
+
+        /* Floating Admin Controls */
+        .admin-controls { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+        
+        .btn-circle {
+            width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 20px;
+        }
+        
+        .btn-lock { background: #2c3e50; color: white; }
+        .btn-logout { background: var(--danger); color: white; display: none; }
+        
+        .admin-bar { 
+            background: #2c3e50; padding: 10px 20px; border-radius: 30px; 
+            display: none; gap: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+        .btn-action { border: none; padding: 8px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+        .btn-edit { background: #f1c40f; }
+        .btn-save { background: var(--success); color: white; display: none; }
+
+        .no-results { text-align: center; padding: 50px; font-style: italic; color: #999; grid-column: 1 / -1; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>CCTV CATALOG ONLINE</h1>
+    <p>Distributor Resmi EZVIZ & IMOU Indonesia</p>
+</header>
+
+<div class="search-container">
+    <input type="text" id="searchInput" placeholder="Cari CCTV (contoh: 5MP, Ranger, Outdoor...)" onkeyup="filterProducts()">
+</div>
+
+<div class="container">
+    <div id="ezviz-section">
+        <h2 class="section-title">EZVIZ Series</h2>
+        <div class="catalog-grid" id="ezviz-list"></div>
+    </div>
+
+    <div id="imou-section">
+        <h2 class="section-title">IMOU Series</h2>
+        <div class="catalog-grid" id="imou-list"></div>
+    </div>
+</div>
+
+<!-- Floating Controls -->
+<div class="admin-controls">
+    <div class="admin-bar" id="adminBar">
+        <button class="btn-action btn-edit" id="editBtn" onclick="enableEditMode()">⚙️ Edit Harga</button>
+        <button class="btn-action btn-save" id="saveBtn" onclick="saveAllPrices()">✅ Simpan</button>
+    </div>
+    <button class="btn-circle btn-lock" id="loginBtn" onclick="showLogin()">🔒</button>
+    <button class="btn-circle btn-logout" id="logoutBtn" onclick="logoutAdmin()" title="Logout Admin">🚪</button>
+</div>
+
+<!-- Login Modal -->
+<div id="loginModal">
+    <div class="modal-content">
+        <h2>Admin Login</h2>
+        <p style="font-size: 12px; color: #666;">Silakan masuk untuk mengelola harga</p>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button class="btn-login-submit" onclick="handleLogin()">Masuk</button>
+        <button onclick="hideLogin()" style="background:none; border:none; color: #999; cursor:pointer; margin-top:10px;">Batal</button>
+    </div>
+</div>
+
+<script>
+    /* BAGIAN UNTUK MENGGANTI GAMBAR PRODUK:
+       Cari bagian "img" di bawah ini dan ganti link-nya.
+    */
+    const products = [
+        { 
+            id: 'ez1', 
+            brand: 'ezviz', 
+            name: 'EZVIZ C6N 3MP (2K)', 
+            specs: 'Smart Pan & Tilt, Night Vision 10m, Auto Tracking, sd card 64gb',
+            defaultPrice: 'Rp 375.000', 
+            img: 'c6n_3mp.jpeg' // <-- Ganti link ini
+        },
+        { 
+            id: 'ez2', 
+            brand: 'ezviz', 
+            name: 'EZVIZ C6N 5MP (3K)', 
+            specs: 'AI Human Detection, Ultra HD, 2-Way Talk, sd card 64gb', 
+            defaultPrice: 'Rp 585.000', 
+            img: 'c6n_5mp.jpeg' // <-- Ganti link ini
+        },
+        { 
+            id: 'ez3', 
+            brand: 'ezviz', 
+            name: 'EZVIZ H8c Outdoor 3MP', 
+            specs: 'Outdoor Pan & Tilt, Full HD, Color Night Vision, sd card 64gb', 
+            defaultPrice: 'Rp 595.000', 
+            img: 'ezviz_h8c_outdoor_3mp.jpeg' // <-- Ganti link ini
+        },
+        { 
+            id: 'ez4', 
+            brand: 'ezviz', 
+            name: 'EZVIZ H8c Outdoor 5MP', 
+            specs: '2K+ Clarity, Active Defense, Weatherproof IP65, sd card 64gb', 
+            defaultPrice: 'Rp 795.000', 
+            img: 'ezviz_h8c_outdoor_5mp.jpg' // <-- Ganti link ini
+        },
+        { 
+            id: 'im1', 
+            brand: 'imou', 
+            name: 'IMOU Ranger 2 3MP', 
+            specs: 'Human Detection, Built-in Siren, Privacy Mode, sd card 64gb', 
+            defaultPrice: 'Rp 345.000', 
+            img: 'imou_ranger_3mp.jpeg' // <-- Ganti link ini
+        },
+        { 
+            id: 'im2', 
+            brand: 'imou', 
+            name: 'IMOU Ranger 2 5MP', 
+            specs: '3K Super HD, Pet Detection, Sound Alarm, sd card 64gb', 
+            defaultPrice: 'Rp 545.000', 
+            img: 'no_brand_imou_ranger_2_5mp.jpg' // <-- Ganti link ini
+        },
+        { 
+            id: 'im3', 
+            brand: 'imou', 
+            name: 'IMOU Cruiser SC 3MP', 
+            specs: 'Full Color Outdoor, IP66, Warning Light, sd card 64gb', 
+            defaultPrice: 'Rp 650.000', 
+            img: 'imou-cruiser-sc-3mp-5mp-outdoor.jpg' // <-- Ganti link ini
+        }
+    ];
+
+    let isAdmin = false;
+
+    function renderProducts(filter = '') {
+        const ezvizList = document.getElementById('ezviz-list');
+        const imouList = document.getElementById('imou-list');
+        ezvizList.innerHTML = '';
+        imouList.innerHTML = '';
+
+        let ezCount = 0, imCount = 0;
+
+        products.forEach(p => {
+            const searchable = (p.name + p.specs).toLowerCase();
+            if (searchable.includes(filter.toLowerCase())) {
+                const savedPrice = localStorage.getItem('price_' + p.id) || p.defaultPrice;
+                const card = `
+                    <div class="card">
+                        <img src="${p.img}" alt="${p.name}">
+                        <div class="card-content">
+                            <span class="brand-badge ${p.brand}-bg">${p.brand}</span>
+                            <div class="product-name">${p.name}</div>
+                            <div class="specs">• ${p.specs.split(', ').join('<br>• ')}</div>
+                            <span class="price-tag" id="label-${p.id}">${savedPrice}</span>
+                            <input type="text" class="price-input" id="input-${p.id}" value="${savedPrice}">
+                            <a href="https://wa.me/6281239731929" class="btn-buy">WhatsApp Admin</a>
+                        </div>
+                    </div>
+                `;
+                if(p.brand === 'ezviz') { ezvizList.innerHTML += card; ezCount++; }
+                else { imouList.innerHTML += card; imCount++; }
+            }
+        });
+
+        document.getElementById('ezviz-section').style.display = ezCount > 0 ? 'block' : 'none';
+        document.getElementById('imou-section').style.display = imCount > 0 ? 'block' : 'none';
+        if (ezCount === 0 && imCount === 0) {
+            ezvizList.innerHTML = '<div class="no-results">Produk tidak ditemukan...</div>';
+            document.getElementById('ezviz-section').style.display = 'block';
+        }
+    }
+
+    // Login Logic
+    function showLogin() { document.getElementById('loginModal').style.display = 'block'; }
+    function hideLogin() { document.getElementById('loginModal').style.display = 'none'; }
+
+    function handleLogin() {
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+
+        if(user === 'admin' && pass === 'cctv123') {
+            isAdmin = true;
+            document.getElementById('adminBar').style.display = 'flex';
+            document.getElementById('loginBtn').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'flex';
+            hideLogin();
+            alert('Login Berhasil! Anda sekarang dalam Mode Admin.');
+        } else {
+            alert('Username atau Password salah!');
+        }
+    }
+
+    function logoutAdmin() {
+        isAdmin = false;
+        document.getElementById('adminBar').style.display = 'none';
+        document.getElementById('loginBtn').style.display = 'flex';
+        document.getElementById('logoutBtn').style.display = 'none';
+        
+        // Pastikan input tertutup
+        document.querySelectorAll('.price-tag').forEach(t => t.style.display = 'block');
+        document.querySelectorAll('.price-input').forEach(i => i.style.display = 'none');
+        document.getElementById('editBtn').style.display = 'inline-block';
+        document.getElementById('saveBtn').style.display = 'none';
+        
+        alert('Anda telah keluar dari Mode Admin.');
+    }
+
+    // Edit Logic
+    function enableEditMode() {
+        document.querySelectorAll('.price-tag').forEach(t => t.style.display = 'none');
+        document.querySelectorAll('.price-input').forEach(i => i.style.display = 'block');
+        document.getElementById('editBtn').style.display = 'none';
+        document.getElementById('saveBtn').style.display = 'inline-block';
+    }
+
+    function saveAllPrices() {
+        products.forEach(p => {
+            const inputEl = document.getElementById('input-' + p.id);
+            if(inputEl) localStorage.setItem('price_' + p.id, inputEl.value);
+        });
+        document.getElementById('editBtn').style.display = 'inline-block';
+        document.getElementById('saveBtn').style.display = 'none';
+        renderProducts(document.getElementById('searchInput').value);
+        alert('Harga terbaru telah disimpan di browser!');
+    }
+
+    function filterProducts() {
+        renderProducts(document.getElementById('searchInput').value);
+    }
+
+    renderProducts();
+</script>
+
+</body>
+</html>
